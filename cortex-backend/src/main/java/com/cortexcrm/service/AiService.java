@@ -1,8 +1,8 @@
 package com.cortexcrm.service;
 
 import com.cortexcrm.ai.AiMemoryService;
-import com.cortexcrm.ai.ClaudeClient;
-import com.cortexcrm.ai.ClaudeClient.Message;
+import com.cortexcrm.ai.AiClient;
+import com.cortexcrm.ai.AiClient.Message;
 import com.cortexcrm.ai.PromptBuilder;
 import com.cortexcrm.ai.SqlGuard;
 import com.cortexcrm.dto.response.AiQueryResponse;
@@ -36,7 +36,7 @@ public class AiService {
     private static final int SQL_MAX_TOKENS = 600;
     private static final int RECENT_ACTIVITY_LIMIT = 10;
 
-    private final ClaudeClient claude;
+    private final AiClient ai;
     private final PromptBuilder prompts;
     private final SqlGuard sqlGuard;
     private final AiMemoryService memory;
@@ -51,7 +51,7 @@ public class AiService {
                 .findByContactIdOrderByActivityDateDesc(c.getId())
                 .stream().limit(RECENT_ACTIVITY_LIMIT).toList();
 
-        return claude.complete(
+        return ai.complete(
                 prompts.summarizeSystem(),
                 List.of(Message.user(prompts.contactBlock(c, activities))),
                 SUMMARY_MAX_TOKENS
@@ -64,7 +64,7 @@ public class AiService {
                 .findByContactIdOrderByActivityDateDesc(c.getId())
                 .stream().limit(RECENT_ACTIVITY_LIMIT).toList();
 
-        return claude.complete(
+        return ai.complete(
                 prompts.draftEmailSystem(),
                 List.of(Message.user(prompts.contactBlock(c, activities))),
                 EMAIL_MAX_TOKENS
@@ -83,10 +83,10 @@ public class AiService {
         List<Message> history = new ArrayList<>(memory.recent(userId));
         history.add(Message.user(question));
 
-        String raw = claude.complete(systemPrompt, history, SQL_MAX_TOKENS).trim();
+        String raw = ai.complete(systemPrompt, history, SQL_MAX_TOKENS).trim();
 
         // Detect conversational responses: explicit CHAT: prefix OR anything that doesn't
-        // look like SQL (Claude sometimes omits the prefix for very short inputs).
+        // look like SQL (the model sometimes omits the prefix for very short inputs).
         boolean explicitChat = raw.startsWith(CHAT_PREFIX);
         String upperRaw = raw.toUpperCase();
         boolean looksLikeSql = upperRaw.startsWith("SELECT")
@@ -102,7 +102,7 @@ public class AiService {
 
         String sql = sqlGuard.validate(raw);
 
-        // Sentinel: Claude couldn't map to SQL
+        // Sentinel: model couldn't map to SQL
         if (sql.toUpperCase().contains("CANNOT ANSWER")) {
             String helpText = "I can only answer questions about your CRM data — contacts, deals, activities, and users. Try something like \"Show my open deals\" or \"Which contacts haven't been contacted recently?\"";
             memory.append(userId, Message.user(question));
@@ -132,7 +132,7 @@ public class AiService {
     }
 
     private String generateAndValidate(String systemPrompt, List<Message> history) {
-        String raw = claude.complete(systemPrompt, history, SQL_MAX_TOKENS).trim();
+        String raw = ai.complete(systemPrompt, history, SQL_MAX_TOKENS).trim();
         if (raw.startsWith(CHAT_PREFIX)) return raw; // pass through, caller handles
         return sqlGuard.validate(raw);
     }

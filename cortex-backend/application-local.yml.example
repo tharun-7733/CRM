@@ -5,9 +5,13 @@ app:
   jwt:
     secret: "replace-with-a-random-64-char-hex-string"   # Required — generate with: openssl rand -hex 32
 
-# CLAUDE_API_KEY must NOT be stored here — pass it as a terminal env var only:
-#   $env:CLAUDE_API_KEY="sk-ant-api03-..."   # PowerShell
-#   export CLAUDE_API_KEY="sk-ant-api03-..."  # bash/zsh
+# OPENROUTER_API_KEY can be passed as an env var or set under ai.api.key here (never commit application-local.yml):
+#   $env:OPENROUTER_API_KEY="sk-or-v1-..."   # PowerShell
+#   export OPENROUTER_API_KEY="sk-or-v1-..."  # bash/zsh
+# ai:
+#   api:
+#     key: "sk-or-v1-..."
+#     model: "openai/gpt-4o-mini"
 # AI endpoints return 503 when the key is absent; the rest of the app works fine.
 
 # DB and Redis defaults match docker-compose.yml — only override if you changed them there.

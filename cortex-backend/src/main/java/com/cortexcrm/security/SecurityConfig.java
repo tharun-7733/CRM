@@ -1,7 +1,7 @@
 package com.cortexcrm.security;
 
 import lombok.RequiredArgsConstructor;
-import com.cortexcrm.ai.ClaudeProperties;
+import com.cortexcrm.ai.AiProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -25,7 +25,7 @@ import java.util.List;
 
 @Configuration
 @EnableMethodSecurity
-@EnableConfigurationProperties({JwtProperties.class, ClaudeProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, AiProperties.class})
 @RequiredArgsConstructor
 public class SecurityConfig {
 

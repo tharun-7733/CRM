@@ -56,11 +56,11 @@ app:
   cors:
     allowed-origins: http://localhost:5173
 
-claude:
+ai:
   api:
-    key: ${CLAUDE_API_KEY:}
-    model: claude-haiku-4-5-20251001
-    base-url: https://api.anthropic.com
+    key: ${OPENROUTER_API_KEY:${AI_API_KEY:}}
+    model: ${AI_MODEL:openai/gpt-4o-mini}
+    base-url: ${AI_BASE_URL:https://openrouter.ai/api/v1}
 
 logging:
   level:

@@ -40,7 +40,7 @@ public class SqlGuard {
         }
 
         String cleaned = sql.trim();
-        // strip code fences if Claude wrapped output
+        // strip code fences if the model wrapped output
         if (cleaned.startsWith("```")) {
             int firstNewline = cleaned.indexOf('\n');
             if (firstNewline > 0) cleaned = cleaned.substring(firstNewline + 1);

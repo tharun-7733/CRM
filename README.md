@@ -1,6 +1,6 @@
 # CortexCRM
 
-A full-stack AI-powered CRM application. Contacts, deals, activities, and a real-time notification system — all queryable in plain English through an embedded Claude AI assistant.
+A full-stack AI-powered CRM application. Contacts, deals, activities, and a real-time notification system — all queryable in plain English through an embedded AI assistant.
 
 ---
 
@@ -12,7 +12,7 @@ A full-stack AI-powered CRM application. Contacts, deals, activities, and a real
 
 **Database** — PostgreSQL 16 · Redis 7
 
-**AI** — Anthropic Claude API (`claude-haiku-4-5-20251001`) — NL-to-SQL, contact summaries, email drafts
+**AI** — OpenRouter / OpenAI-compatible API (`openai/gpt-4o-mini` by default) — NL-to-SQL, contact summaries, email drafts
 
 ---
 
@@ -23,7 +23,7 @@ A full-stack AI-powered CRM application. Contacts, deals, activities, and a real
 - **Deals** — Kanban board with drag-and-drop stage progression
 - **Activities** — day-grouped feed (calls, emails, meetings, notes)
 - **Real-time notifications** via Server-Sent Events (deal stage changes, new activities, contact assignments)
-- **AI Assistant** — ask questions in plain English; Claude generates and executes SQL, returns a data table or a conversational reply
+- **AI Assistant** — ask questions in plain English; the AI generates and executes SQL, returns a data table or a conversational reply
 - **AI contact tools** — 3-sentence lead summary and follow-up email draft per contact
 - **Audit log** — every create/update/delete recorded with before/after JSON snapshots (ADMIN + MANAGER)
 - **Row-level access control** — sales reps see only their own records
@@ -66,7 +66,7 @@ The `local` profile loads `application-local.yml` (gitignored). Copy `.env.examp
 
 Flyway runs all 6 database migrations automatically on first boot. The server starts on **http://localhost:8080**.
 
-`CLAUDE_API_KEY` is only required for AI features. The app starts and runs without it; AI endpoints return a `503` when the key is absent.
+`OPENROUTER_API_KEY` is only required for AI features. The app starts and runs without it; AI endpoints return a `503` when the key is absent.
 
 ### 3. Start the frontend
 
@@ -108,7 +108,7 @@ cortex-backend (Spring Boot)          :8080
                       AI conversation memory
                       (per-user, 1h TTL)
         │
-   Anthropic Claude API
+   OpenRouter API (OpenAI-compatible)
    (NL→SQL · summaries · emails)
 ```
 
@@ -122,7 +122,7 @@ com.cortexcrm
 ├── repository/     Spring Data JPA repositories
 ├── dto/            Request + Response records
 ├── security/       JwtFilter, JwtUtil, SecurityConfig, CurrentUserService
-├── ai/             ClaudeClient, PromptBuilder, SqlGuard, AiMemoryService
+├── ai/             AiClient, AiProperties, PromptBuilder, SqlGuard, AiMemoryService
 ├── sse/            SseEmitterRegistry, NotificationListener, HeartbeatScheduler
 └── audit/          AuditEntityListener, AuditWriter
 ```
@@ -132,7 +132,7 @@ com.cortexcrm
 - **Stateless JWT** — no sessions; token in `Authorization: Bearer` header (or `?token=` query param for SSE, since `EventSource` cannot set headers)
 - **Flyway migrations** — schema is version-controlled; `ddl-auto: validate` keeps Hibernate from touching the schema
 - **AuditLog written via JdbcTemplate**, not JPA — avoids flush-during-flush errors inside `@EntityListeners`
-- **AI memory in Redis** — per-user conversation thread capped at 10 messages, 1h TTL; gives Claude context for follow-up questions
+- **AI memory in Redis** — per-user conversation thread capped at 10 messages, 1h TTL; gives the assistant context for follow-up questions
 - **SqlGuard** — strips string literals before checking for forbidden keywords; SELECT-only, no semicolons, no DDL/DML
 
 ---
@@ -141,7 +141,9 @@ com.cortexcrm
 
 | Variable | Service | Required | Notes |
 |---|---|---|---|
-| `CLAUDE_API_KEY` | Backend | For AI features | App runs without it; AI endpoints return 503 |
+| `OPENROUTER_API_KEY` | Backend | For AI features | App runs without it; AI endpoints return 503 |
+| `AI_MODEL` | Backend | No | Defaults to `openai/gpt-4o-mini` |
+| `AI_BASE_URL` | Backend | No | Defaults to `https://openrouter.ai/api/v1` |
 | `JWT_SECRET` | Backend | Production | Dev default is in `application.yml`; override in prod |
 | `VITE_API_URL` | Frontend | No | Defaults to `http://localhost:8080` |
 

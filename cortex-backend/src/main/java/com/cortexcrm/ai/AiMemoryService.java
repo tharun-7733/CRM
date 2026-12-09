@@ -1,6 +1,6 @@
 package com.cortexcrm.ai;
 
-import com.cortexcrm.ai.ClaudeClient.Message;
+import com.cortexcrm.ai.AiClient.Message;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
